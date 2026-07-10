@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "Memory": {
+      "title": "Memory",
+      "description": "A shared sweet memory photo or video log",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "caption": { "type": "string" },
+        "uploadDate": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] }
+      },
+      "required": ["id", "title", "date", "caption", "uploadDate", "mediaUrl", "mediaType"]
+    },
+    "LoveLetter": {
+      "title": "LoveLetter",
+      "description": "A romantic or locked letter written from one partner to another",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "unlockDate": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "sender": { "type": "string" }
+      },
+      "required": ["id", "title", "content", "unlockDate", "createdAt", "sender"]
+    },
+    "BackgroundSettings": {
+      "title": "BackgroundSettings",
+      "description": "Visual background preferences for the app",
+      "type": "object",
+      "properties": {
+        "mainBgType": { "type": "string", "enum": ["pink", "custom", "black", "white"] },
+        "mainBgCustomUrl": { "type": "string" },
+        "loginBgType": { "type": "string", "enum": ["pink", "custom", "black", "white"] },
+        "loginBgCustomUrl": { "type": "string" }
+      },
+      "required": ["mainBgType", "mainBgCustomUrl", "loginBgType", "loginBgCustomUrl"]
+    },
+    "BucketListItem": {
+      "title": "BucketListItem",
+      "description": "A dream list item of activities to complete together",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["trip", "food", "date", "dream"] },
+        "isCompleted": { "type": "boolean" },
+        "completedDate": { "type": "string" },
+        "addedBy": { "type": "string", "enum": ["tegar", "maul"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "category", "isCompleted", "addedBy", "createdAt"]
+    },
+    "QuizAnswer": {
+      "title": "QuizAnswer",
+      "description": "Partner answers to relationship questions",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string" },
+        "tegarAnswer": { "type": "string" },
+        "maulAnswer": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["questionId", "updatedAt"]
+    },
+    "LoveCoupon": {
+      "title": "LoveCoupon",
+      "description": "Romantic vouchers and coupons exchanged between partners",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "sender": { "type": "string", "enum": ["tegar", "maul"] },
+        "receiver": { "type": "string", "enum": ["tegar", "maul"] },
+        "status": { "type": "string", "enum": ["available", "claimed", "used"] },
+        "claimedDate": { "type": "string" },
+        "usedDate": { "type": "string" },
+        "iconType": { "type": "string", "enum": ["hug", "food", "date", "forgive", "custom"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "sender", "receiver", "status", "iconType", "createdAt"]
+    },
+    "LoveMood": {
+      "title": "LoveMood",
+      "description": "Daily status or emotional state of a partner",
+      "type": "object",
+      "properties": {
+        "userRole": { "type": "string", "enum": ["tegar", "maul"] },
+        "moodEmoji": { "type": "string" },
+        "moodName": { "type": "string" },
+        "note": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "reactions": { "type": "array" }
+      },
+      "required": ["userRole", "moodEmoji", "moodName", "note", "updatedAt", "reactions"]
+    },
+    "DateProposal": {
+      "title": "DateProposal",
+      "description": "An interactive date proposal planner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "proposedDate": { "type": "string" },
+        "proposedTime": { "type": "string" },
+        "location": { "type": "string" },
+        "dresscode": { "type": "string" },
+        "creator": { "type": "string", "enum": ["tegar", "maul"] },
+        "partner": { "type": "string", "enum": ["tegar", "maul"] },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "partnerNote": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "proposedDate", "proposedTime", "location", "creator", "partner", "status", "createdAt", "updatedAt"]
+    },
+    "GardenPlant": {
+      "title": "GardenPlant",
+      "description": "A beautiful flowers growing in our shared garden",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["rose", "sunflower", "tulip", "lily"] },
+        "name": { "type": "string" },
+        "planter": { "type": "string", "enum": ["tegar", "maul"] },
+        "growth": { "type": "integer" },
+        "wateringCount": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "lastWatered": { "type": "string" },
+        "wateringNotes": { "type": "array" }
+      },
+      "required": ["id", "type", "name", "planter", "growth", "wateringCount", "createdAt", "lastWatered", "wateringNotes"]
+    },
+    "PartnerProfile": {
+      "title": "PartnerProfile",
+      "description": "The detailed identity of Tegar or Maul",
+      "type": "object",
+      "properties": {
+        "nickname": { "type": "string" },
+        "birthdate": { "type": "string" },
+        "hobby": { "type": "string" },
+        "favFood": { "type": "string" },
+        "favDrink": { "type": "string" },
+        "favColor": { "type": "string" },
+        "shoeSize": { "type": "string" },
+        "favSong": { "type": "string" },
+        "firstImpression": { "type": "string" },
+        "whatILove": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarEmoji": { "type": "string" }
+      },
+      "required": ["nickname", "birthdate", "hobby", "favFood", "favDrink", "favColor", "shoeSize", "favSong", "firstImpression", "whatILove", "bio", "avatarEmoji"]
+    },
+    "MusicSettings": {
+      "title": "MusicSettings",
+      "description": "Background music tracks and current player modes",
+      "type": "object",
+      "properties": {
+        "songs": { "type": "array" },
+        "spotifyUrl": { "type": "string" },
+        "musicPlayerMode": { "type": "string", "enum": ["mp3", "spotify"] }
+      },
+      "required": ["songs", "spotifyUrl", "musicPlayerMode"]
+    }
+  },
+  "firestore": {
+    "/love_data/{document}": {
+      "schema": "object",
+      "description": "Synchronized documents for the our digital memory application"
+    }
+  }
+}

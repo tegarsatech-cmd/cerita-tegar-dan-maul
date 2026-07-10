@@ -1,0 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand-pink: #FF85B2;
+  --color-brand-pink-light: #FFF0F3;
+  --color-brand-pink-dark: #FF4D8D;
+  --color-gray-soft: #F9FAFB;
+  --color-gray-dark: #4B5563;
+}
+
+/* Custom transitions and scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #FFD1DF;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #FF85B2;
+}
+
+/* Base body background transition */
+body {
+  transition: background-color 0.5s ease-in-out, background-image 0.5s ease-in-out;
+  font-family: var(--font-sans);
+  background-color: #FFF0F3;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Our Digital Memory Lane",
+  "description": "Galeri & garis waktu perjalanan cinta Tegar dan Maul dengan timeline, countdown real-time, galeri kenangan, dan surat cinta.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
