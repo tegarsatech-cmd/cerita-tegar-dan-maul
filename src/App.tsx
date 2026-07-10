@@ -19,6 +19,7 @@ import AddMemoryView from './components/AddMemoryView';
 import LettersVaultView from './components/LettersVaultView';
 import AddLetterView from './components/AddLetterView';
 import BackgroundSettingsView from './components/BackgroundSettingsView';
+import AccountSettingsView from './components/AccountSettingsView';
 import BucketListView from './components/BucketListView';
 import LoveQuizView from './components/LoveQuizView';
 import LoveCouponsView from './components/LoveCouponsView';
@@ -68,6 +69,68 @@ export default function App() {
     isVisitor
   );
 
+  const [tegarProfile, setTegarProfile] = useFirestoreSync<any>(
+    'profile_tegar',
+    {
+      nickname: 'Tegar',
+      birthdate: '',
+      hobby: '',
+      favFood: '',
+      favDrink: '',
+      favColor: '',
+      shoeSize: '',
+      favSong: '',
+      firstImpression: '',
+      whatILove: '',
+      bio: '',
+      avatarEmoji: '👦',
+    },
+    isVisitor
+  );
+
+  const [maulProfile, setMaulProfile] = useFirestoreSync<any>(
+    'profile_maul',
+    {
+      nickname: 'Maul',
+      birthdate: '',
+      hobby: '',
+      favFood: '',
+      favDrink: '',
+      favColor: '',
+      shoeSize: '',
+      favSong: '',
+      firstImpression: '',
+      whatILove: '',
+      bio: '',
+      avatarEmoji: '👧',
+    },
+    isVisitor
+  );
+
+  const [credentials, setCredentials] = useFirestoreSync<any>(
+    'user_credentials',
+    {
+      tegarName: 'tegar',
+      tegarPin: '210606',
+      maulName: 'maul',
+      maulPin: '040508'
+    },
+    isVisitor
+  );
+
+  // Dynamically synchronize the currentUser with real-time Firestore profile
+  const activeTegarAvatar = tegarProfile?.avatarImage || localStorage.getItem('mdl_avatar_tegar') || '';
+  const activeMaulAvatar = maulProfile?.avatarImage || localStorage.getItem('mdl_avatar_maul') || '';
+
+  const activeTegarName = tegarProfile?.nickname || 'Tegar';
+  const activeMaulName = maulProfile?.nickname || 'Maul';
+
+  const syncedCurrentUser = currentUser ? {
+    ...currentUser,
+    name: currentUser.role === 'tegar' ? activeTegarName : currentUser.role === 'maul' ? activeMaulName : currentUser.name,
+    avatarUrl: currentUser.role === 'tegar' ? activeTegarAvatar : currentUser.role === 'maul' ? activeMaulAvatar : currentUser.avatarUrl
+  } : null;
+
   // 2. Persistance Handlers
   useEffect(() => {
     if (currentUser) {
@@ -112,6 +175,13 @@ export default function App() {
       const updated = { ...currentUser, avatarUrl };
       setCurrentUser(updated);
       localStorage.setItem(`mdl_avatar_${currentUser.role}`, avatarUrl);
+
+      // Real-time Firestore sync of avatar
+      if (currentUser.role === 'tegar') {
+        setTegarProfile((prev: any) => ({ ...prev, avatarImage: avatarUrl }));
+      } else if (currentUser.role === 'maul') {
+        setMaulProfile((prev: any) => ({ ...prev, avatarImage: avatarUrl }));
+      }
     }
   };
 
@@ -182,7 +252,7 @@ export default function App() {
           <GalleryView 
             memories={memories} 
             onDeleteMemory={handleDeleteMemory} 
-            isReadOnly={currentUser?.role === 'visitor'}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'add-memory':
@@ -197,13 +267,13 @@ export default function App() {
           <LettersVaultView 
             letters={letters} 
             onDeleteLetter={handleDeleteLetter} 
-            isReadOnly={currentUser?.role === 'visitor'}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'add-letter':
         return (
           <AddLetterView
-            currentUser={currentUser!}
+            currentUser={syncedCurrentUser!}
             onAddLetter={handleAddLetter}
             onNavigateToVault={() => setActiveTab('vault')}
           />
@@ -216,53 +286,65 @@ export default function App() {
             onCancel={handleCancelBgSettings}
           />
         );
+      case 'account-settings':
+        return (
+          <AccountSettingsView
+            credentials={credentials}
+            onSaveCredentials={setCredentials}
+            onCancel={() => setActiveTab('timeline')}
+          />
+        );
       case 'bucket-list':
         return (
           <BucketListView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'love-quiz':
         return (
           <LoveQuizView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'love-coupons':
         return (
           <LoveCouponsView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'love-mood':
         return (
           <LoveMoodView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'date-proposal':
         return (
           <DateProposalView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'virtual-garden':
         return (
           <VirtualGardenView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
           />
         );
       case 'couple-identity':
         return (
           <CoupleIdentityView
-            currentUser={currentUser!}
-            isReadOnly={currentUser?.role === 'visitor'}
+            currentUser={syncedCurrentUser!}
+            isReadOnly={syncedCurrentUser?.role === 'visitor'}
+            tegarProfile={tegarProfile}
+            setTegarProfile={setTegarProfile}
+            maulProfile={maulProfile}
+            setMaulProfile={setMaulProfile}
           />
         );
       default:
@@ -276,6 +358,7 @@ export default function App() {
       <LoginView 
         onLoginSuccess={handleLoginSuccess} 
         bgSettings={bgSettings} 
+        credentials={credentials}
       />
     );
   }
@@ -293,7 +376,7 @@ export default function App() {
       {/* Main Dashboard Layout wrapper */}
       <div className="relative z-10 flex-1 flex flex-col">
         <DashboardView
-          currentUser={currentUser}
+          currentUser={syncedCurrentUser!}
           onLogout={handleLogout}
           onUpdateAvatar={handleUpdateAvatar}
           activeTab={activeTab}

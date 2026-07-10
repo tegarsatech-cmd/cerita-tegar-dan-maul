@@ -28,6 +28,10 @@ export interface PartnerProfile {
 interface CoupleIdentityViewProps {
   currentUser: User;
   isReadOnly?: boolean;
+  tegarProfile: PartnerProfile;
+  setTegarProfile: (profile: PartnerProfile) => void;
+  maulProfile: PartnerProfile;
+  setMaulProfile: (profile: PartnerProfile) => void;
 }
 
 const DEFAULT_TEGAR_PROFILE: PartnerProfile = {
@@ -105,19 +109,14 @@ const compressImage = (file: File): Promise<string> => {
   });
 };
 
-export default function CoupleIdentityView({ currentUser, isReadOnly }: CoupleIdentityViewProps) {
-  // Firestore synchronized states
-  const [tegarProfile, setTegarProfile] = useFirestoreSync<PartnerProfile>(
-    'profile_tegar',
-    DEFAULT_TEGAR_PROFILE,
-    isReadOnly
-  );
-
-  const [maulProfile, setMaulProfile] = useFirestoreSync<PartnerProfile>(
-    'profile_maul',
-    DEFAULT_MAUL_PROFILE,
-    isReadOnly
-  );
+export default function CoupleIdentityView({
+  currentUser,
+  isReadOnly,
+  tegarProfile,
+  setTegarProfile,
+  maulProfile,
+  setMaulProfile
+}: CoupleIdentityViewProps) {
 
   // Edit Mode states
   const [isEditingTegar, setIsEditingTegar] = useState(false);

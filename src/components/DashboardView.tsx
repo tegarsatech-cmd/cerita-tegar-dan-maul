@@ -4,7 +4,7 @@ import {
   Heart, LogOut, Calendar, Compass, Image as ImageIcon, Mail, PlusCircle, Sparkles, 
   Sliders, Gift, Cake, X, Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Music,
   Camera, Upload, CheckSquare, HelpCircle, Ticket, Smile, Trash2, RotateCcw, Plus, Link, Sprout, User as UserIcon, ListMusic,
-  Menu, Search
+  Menu, Search, Lock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useFirestoreSync, useFirestoreQuota, setQuotaExceeded } from '../lib/firebase';
@@ -139,11 +139,30 @@ export default function DashboardView({
 
   // Music player states
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasRestoredTimeRef = useRef<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [currentSongIndex, setCurrentSongIndex] = useState<number>(0);
+  const [currentSongIndex, setCurrentSongIndex] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('mdl_music_song_index');
+      return stored ? parseInt(stored, 10) : 0;
+    }
+    return 0;
+  });
   const [duration, setDuration] = useState<number>(0);
-  const [currentTime, setCurrentTime] = useState<number>(0);
-  const [volume, setVolume] = useState<number>(0.5);
+  const [currentTime, setCurrentTime] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('mdl_music_current_time');
+      return stored ? parseFloat(stored) : 0;
+    }
+    return 0;
+  });
+  const [volume, setVolume] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('mdl_music_volume');
+      return stored ? parseFloat(stored) : 0.5;
+    }
+    return 0.5;
+  });
   const [showPlaylist, setShowPlaylist] = useState<boolean>(false);
 
   // Custom playlist states synchronized with Firestore
@@ -297,13 +316,26 @@ export default function DashboardView({
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
+      const curTime = audioRef.current.currentTime;
+      setCurrentTime(curTime);
+      localStorage.setItem('mdl_music_current_time', curTime.toString());
     }
   };
 
   const handleLoadedMetadata = () => {
     if (audioRef.current) {
       setDuration(audioRef.current.duration);
+      if (!hasRestoredTimeRef.current) {
+        const storedTime = localStorage.getItem('mdl_music_current_time');
+        if (storedTime) {
+          const parsedTime = parseFloat(storedTime);
+          if (!isNaN(parsedTime) && parsedTime > 0 && parsedTime < audioRef.current.duration) {
+            audioRef.current.currentTime = parsedTime;
+            setCurrentTime(parsedTime);
+          }
+        }
+        hasRestoredTimeRef.current = true;
+      }
     }
   };
 
@@ -368,6 +400,16 @@ export default function DashboardView({
       }
     }
   }, [currentSongIndex]);
+
+  // Save currentSongIndex to localStorage
+  useEffect(() => {
+    localStorage.setItem('mdl_music_song_index', currentSongIndex.toString());
+  }, [currentSongIndex]);
+
+  // Save volume to localStorage
+  useEffect(() => {
+    localStorage.setItem('mdl_music_volume', volume.toString());
+  }, [volume]);
 
   // Real-time countdown state
   const [timeLeft, setTimeLeft] = useState({
@@ -444,7 +486,6 @@ export default function DashboardView({
       { id: 'virtual-garden', label: 'Kebun Cinta 🌸', icon: Sprout },
       { id: 'add-letter', label: 'Tambah Surat Cinta', icon: PlusCircle },
       { id: 'add-memory', label: 'Tambah Kenangan', icon: Sparkles },
-      { id: 'settings', label: 'Ganti Background', icon: Sliders },
     ] : [])
   ];
 
@@ -703,6 +744,25 @@ export default function DashboardView({
               </AnimatePresence>
             </div>
 
+            {/* Ganti Background Button */}
+            {currentUser?.role !== 'visitor' && (
+              <button
+                id="header-bg-settings-btn"
+                onClick={() => {
+                  setActiveTab('settings');
+                }}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer border ${
+                  activeTab === 'settings'
+                    ? 'bg-[#FF4D8D] text-white border-[#FF4D8D]'
+                    : 'bg-white hover:bg-pink-50 text-gray-700 hover:text-[#FF4D8D] border-pink-100'
+                }`}
+                title="Ganti Wallpaper & Musik Background"
+              >
+                <Sliders className="w-3.5 h-3.5" />
+                <span>Ganti Background ⚙️</span>
+              </button>
+            )}
+
             {/* Playlist/Music Button */}
             {currentUser?.role !== 'visitor' && (
               <div className="relative">
@@ -723,14 +783,24 @@ export default function DashboardView({
                 </button>
 
                 {/* Floating Playlist Card */}
-                <AnimatePresence>
-                  {isMusicDropdownOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute right-0 mt-2 w-[340px] md:w-[460px] bg-white rounded-3xl border border-pink-100 shadow-2xl p-5 z-50 overflow-hidden"
-                    >
+                <motion.div
+                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  animate={isMusicDropdownOpen ? {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    display: 'block'
+                  } : {
+                    opacity: 0,
+                    y: 10,
+                    scale: 0.95,
+                    transitionEnd: {
+                      display: 'none'
+                    }
+                  }}
+                  transition={{ duration: 0.25 }}
+                  className="absolute right-0 mt-2 w-[340px] md:w-[460px] bg-white rounded-3xl border border-pink-100 shadow-2xl p-5 z-50 overflow-hidden"
+                >
                       {/* Close button for convenient mobile use */}
                       <div className="flex items-center justify-between border-b border-pink-50 pb-3 mb-4 select-none">
                         <div className="flex items-center gap-2">
@@ -1031,10 +1101,26 @@ export default function DashboardView({
                           </div>
                         </div>
                       )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                </motion.div>
               </div>
+            )}
+
+            {currentUser?.role !== 'visitor' && (
+              <button
+                id="header-account-settings-btn"
+                onClick={() => {
+                  setActiveTab('account-settings');
+                }}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition-all hover:scale-105 active:scale-95 cursor-pointer border ${
+                  activeTab === 'account-settings'
+                    ? 'bg-[#FF4D8D] text-white border-[#FF4D8D]'
+                    : 'bg-white hover:bg-pink-50 text-gray-700 hover:text-[#FF4D8D] border-pink-100'
+                }`}
+                title="Pengaturan Akun Pasangan"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Pengaturan Akun 🔐</span>
+              </button>
             )}
 
             <button
@@ -1137,16 +1223,14 @@ export default function DashboardView({
           </motion.section>
         )}
 
-        {/* Hidden Audio Player for Background Music */}
-        {currentUser?.role !== 'visitor' && (
-          <audio
-            ref={audioRef}
-            src={songs[currentSongIndex]?.url || ''}
-            onTimeUpdate={handleTimeUpdate}
-            onLoadedMetadata={handleLoadedMetadata}
-            onEnded={handleSongEnded}
-          />
-        )}
+        {/* Permanent Global Audio Player for Background Music */}
+        <audio
+          ref={audioRef}
+          src={songs[currentSongIndex]?.url || ''}
+          onTimeUpdate={handleTimeUpdate}
+          onLoadedMetadata={handleLoadedMetadata}
+          onEnded={handleSongEnded}
+        />
 
         {/* Disabled Music Player Section */}
         {false && currentUser?.role !== 'visitor' && (
@@ -1258,15 +1342,6 @@ export default function DashboardView({
               </div>
             ) : (
               <div>
-                {/* Audio element */}
-                <audio
-                  ref={audioRef}
-                  src={songs[currentSongIndex]?.url || ''}
-                  onTimeUpdate={handleTimeUpdate}
-                  onLoadedMetadata={handleLoadedMetadata}
-                  onEnded={handleSongEnded}
-                />
-
                 <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
                   {/* Left side: Album Art & Info */}
                   <div className="flex items-center gap-4 w-full lg:w-auto">

@@ -6,9 +6,10 @@ import { motion } from 'motion/react';
 interface LoginViewProps {
   onLoginSuccess: (user: User) => void;
   bgSettings: BackgroundSettings;
+  credentials?: any;
 }
 
-export default function LoginView({ onLoginSuccess, bgSettings }: LoginViewProps) {
+export default function LoginView({ onLoginSuccess, bgSettings, credentials }: LoginViewProps) {
   const [nameInput, setNameInput] = useState('');
   const [pinInput, setPinInput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +26,15 @@ export default function LoginView({ onLoginSuccess, bgSettings }: LoginViewProps
       return;
     }
 
-    if (normalizedName === 'tegar' && pin === '210606') {
-      onLoginSuccess({ name: 'Tegar', role: 'tegar' });
-    } else if (normalizedName === 'maul' && pin === '040508') {
-      onLoginSuccess({ name: 'Maul', role: 'maul' });
+    const tegarName = (credentials?.tegarName || 'tegar').trim().toLowerCase();
+    const tegarPin = (credentials?.tegarPin || '210606').trim();
+    const maulName = (credentials?.maulName || 'maul').trim().toLowerCase();
+    const maulPin = (credentials?.maulPin || '040508').trim();
+
+    if (normalizedName === tegarName && pin === tegarPin) {
+      onLoginSuccess({ name: credentials?.tegarName || 'Tegar', role: 'tegar' });
+    } else if (normalizedName === maulName && pin === maulPin) {
+      onLoginSuccess({ name: credentials?.maulName || 'Maul', role: 'maul' });
     } else {
       setError('Kombinasi nama & PIN salah. Coba ingat-ingat lagi tanggal berharga kita! 😢');
     }
@@ -113,7 +119,7 @@ export default function LoginView({ onLoginSuccess, bgSettings }: LoginViewProps
                 type="text"
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
-                placeholder="Masukkan namamu (tegar / maul)"
+                placeholder={`Masukkan namamu (${credentials?.tegarName || 'tegar'} / ${credentials?.maulName || 'maul'})`}
                 className="w-full pl-10 pr-4 py-3 bg-[#FFF0F3]/40 border border-pink-100 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-[#FF85B2] focus:border-transparent transition-all placeholder:text-pink-300 text-gray-700 font-medium"
               />
             </div>
